@@ -1,0 +1,14 @@
+# old drafts
+archive/
+
+# never commit secrets or shop data
+.env
+.env.*
+*.db
+*.db-*
+*.sqlite
+backups/
+
+# build output
+node_modules/
+dist/
