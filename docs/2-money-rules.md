@@ -8,18 +8,18 @@ These rules are fixed. No restaurant can switch them off. **(A)** means the acco
 
 1. Money is stored as whole paise. No decimal arithmetic. Menu import reads prices as text and rejects more than two decimals.
 2. A line is price × quantity, including add-ons. Quantities are whole numbers; half portions are separate items.
-3. Discounts apply in this order: item, then coupon, then bill. A percent is taken on the food lines as they stand after the earlier discounts. A flat amount comes off the price as shown on the menu. Each rounds half up to a paisa. No line or total goes below zero. Discounts do not apply to delivery or packing charges.
+3. Discounts apply in this order: item, then coupon (release 2), then bill. A flat item discount is for the whole line, not each piece. A percent is taken on the food lines as they stand after the earlier discounts. A flat amount comes off the price as shown on the menu. Each rounds half up to a paisa. No line or total goes below zero. Discounts do not apply to delivery or packing charges.
 4. A coupon or bill discount is shared across lines by value. Leftover paise go to the largest remainders; ties go to the lower item code, then the earlier line, with charge lines after all item lines. Lines add up exactly.
-5. Each item and charge has a tax class. Tax is calculated once per class on the bill. For item reports, each class's tax is shared across its lines the same way as in rule 4. (A)
+5. Each item and charge has a tax class, and an add-on takes its item's class. An item sold at a printed price (MRP), such as bottled water, can be marked **price includes GST** even when the shop adds GST on top, so the customer never pays above MRP. Tax is calculated once per class and price mode on the bill. For item reports, each class's tax is shared across its lines the same way as in rule 4. (A)
 6. **GST added:** CGST = SGST = half rate × taxable, each rounded half up. (A)
 7. **GST included:** CGST = SGST = amount × half rate ÷ (100 + full rate), rounded half up. Taxable = amount − CGST − SGST, so the customer's price never moves. (A)
-8. Delivery and packing charges are separate lines with the charge tax class from Settings. (A)
+8. Delivery and packing charges are separate lines with the charge tax class from Settings, and follow the shop's price mode. (A)
 9. Round off applies to a document total, 50 paise upward, shown on its own line.
-10. Tips are separate and never counted as sales.
+10. Tips are separate. They are never counted as sales or as money received for a bill. If a bill is cancelled, its tip is returned with the money unless the customer leaves it, and either way it is recorded.
 11. Composition prints "Bill of Supply" with the required wording and no tax lines. Unregistered shows no tax. (A)
 12. We never add a service charge automatically.
 13. Each bill stores its own prices, rates and restaurant details, so later changes cannot alter it. Price is fixed when ordered; tax rate when the bill is made.
-14. A business customer's name and GSTIN are captured before the bill gets its number. A large bill to an unregistered buyer may need name and address (the limit is to be confirmed). (A)
+14. (1A extras) A business customer's name and GSTIN are captured before the bill gets its number. A large bill to an unregistered buyer may need name and address (the limit is to be confirmed). (A)
 
 **Example (GST added):** 2 × ₹30 + 1 × ₹220 = ₹280. Discount 10% ₹28. Taxable ₹252. CGST ₹6.30, SGST ₹6.30. Total ₹264.60, round off +₹0.40, **pay ₹265**.
 
@@ -27,7 +27,7 @@ The [worked examples](#10-worked-examples) in section 10 are part of these rules
 
 ## 2. Bill numbers and locking
 
-1. A bill gets its number when it is printed or paid, in the same save. From then on it is locked.
+1. A bill gets its number when it is printed, sent or paid, in the same save. From then on it is locked.
 2. Food ordered after the bill is printed goes on a **second bill**. No cancellation is needed.
 3. Numbers are consecutive per series, restart each financial year and are at most 16 characters. Credit notes have their own series.
 4. At go-live our series uses a **new prefix**, so it cannot collide with numbers your old system issued this year. (A)
@@ -40,11 +40,11 @@ The [worked examples](#10-worked-examples) in section 10 are part of these rules
 | Situation | Action | Who |
 |---|---|---|
 | Change before the kitchen ticket | Edit freely | Cashier |
-| Cancel food already sent | Reason; cancellation ticket prints | Manager |
+| Cancel food already sent | Reason; cancellation ticket prints, or shows on screen without a printer | Manager |
 | Wrong bill, printed but unpaid | Cancel it (number kept) and issue a new one with the same food | Manager |
 | Money to return | Numbered credit note linked to the bill | Manager |
 | Wrong payment type recorded | Reversing and new entries; bill unchanged (see below) | Manager |
-| Due that will not be paid | Write-off with reason | Owner |
+| Due that will not be paid (1A extras) | Write-off with reason | Owner |
 | Complimentary | Zero bill with reason (A) | Manager |
 
 **Wrong payment type.** If the day is still open, the drawer figure changes with the correction. If the day is already closed, only that day's totals by payment type are corrected, with a note against that day. No cash moves, so today's drawer is not touched.
@@ -60,7 +60,7 @@ The [worked examples](#10-worked-examples) in section 10 are part of these rules
 3. For part of a quantity, the value credited so far is line value × quantity credited so far ÷ line quantity, rounded half up.
 4. Calculate tax per class and round off on everything credited so far, using section 1 rules 6, 7 and 9. Then subtract earlier notes, component by component.
 5. When the whole bill is credited, the notes equal the original exactly. A single note's round off can be anywhere from −0.99 to +0.99.
-6. A refund first reduces any amount still due, and only the rest is paid back.
+6. A credit note first reduces any amount due, then any amount with a delivery person, then reverses any written-off amount. Only what is left is paid back. Money returned never exceeds money received on that bill. The cashier records whether it went back as cash or UPI.
 
 Nothing is deleted. Every one of these is recorded with who, when and why.
 
@@ -70,14 +70,16 @@ Nothing is deleted. Every one of these is recorded with who, when and why.
 |---|---|
 | Open order | No number yet |
 | Unpaid | Numbered, waiting for payment |
-| With delivery person | Handed out for cash collection; cleared by a hand-over entry |
+| With delivery person (1A extras) | Handed out for cash collection; cleared by a hand-over entry |
 | Due | Recorded against a named customer |
 | Paid | Fully received |
 | Cancelled | Number kept, no money against it |
 
-Delivery-app orders have their own states: accepted, handed over, cancelled.
+Delivery-app orders (1A extras) have their own states: accepted, handed over, cancelled.
 
-- Split **payment** keeps one bill with several payments. Split **bill** divides items before any number is given.
+- Split **payment** keeps one bill with several payments. Split **bill** (release 2) divides items before any number is given.
+- Cash: the cashier enters the amount given and the screen shows the change. Only the bill amount (and any tip) enters the drawer.
+- A payment type settled later by someone else, such as a food court card or coupon, is recorded under its own name, never as cash, and totalled separately at day close.
 - Collections settle a customer's oldest due first.
 - A due carried over from your old system is an opening balance (customer, amount, old bill number). Collecting it adds to the drawer, not to sales.
 - UPI is confirmed by the cashier; a QR code on the bill does not prove payment.
@@ -91,20 +93,25 @@ The day cannot close while any order is open, any bill is unpaid or any app orde
 3. **Difference:** counted − expected. Negative means short. Any difference needs a note.
 4. UPI and card totals are shown for matching against the bank or app statement.
 
-## 6. Delivery-app orders
+**If a day was not closed** (forgotten, or power off): billing is never blocked. A warning stays on screen and new bills belong to the new business day. A manager closes the old day, settling its open orders and unpaid bills as usual. If new sales have already started, it is marked "cash not counted" with a reason; the new day opens with the uncounted day's opening cash, which is not changed, and the next expected cash adds the movements of both days. Otherwise it is counted normally.
+
+On a normal day, opening cash is suggested from the last count and can be changed before the day is closed.
+
+## 6. Delivery-app orders (1A extras)
 
 - Entered as their own order type: app name, app order number, items. A menu item may have a separate app price.
-- A kitchen ticket prints. **No bill from our series** is issued, and nothing enters the drawer.
+- A kitchen ticket prints, or shows on screen. **No bill from our series** is issued, and nothing enters the drawer.
 - Their value is the app prices as entered. Their report shows that value and, using your price mode, the taxable value without GST. (A)
 - They are not added to your payable GST because the app pays it. The app's payout and commission are matched outside this system in release 1. (A)
 
 ## 7. WhatsApp bill
 
 - After a bill has its number, the cashier types the customer's mobile number and presses WhatsApp. The shop's WhatsApp opens with the bill written as text, and the cashier presses send.
-- The system cannot know whether it was sent or received, so it records only that WhatsApp was opened.
+- The system cannot know whether it was sent or received, so it records only that the WhatsApp button was pressed.
 - A resend is marked DUPLICATE. Sending never changes the bill or the payment.
 - The number is optional. It is used for the bill only, not offers, unless the customer agrees.
-- It needs internet and a logged-in WhatsApp. Without them billing carries on.
+- It needs internet and WhatsApp Desktop logged in on the laptop. Without them billing carries on.
+- A very long bill is sent as a short summary: shop, bill number, date, tax and total. (A)
 - A customer who asks for paper gets it if a printer is set up.
 - Whether a text message is enough as a GST bill must be confirmed. (A)
 
@@ -113,11 +120,11 @@ The day cannot close while any order is open, any bill is unpaid or any app orde
 Exportable to Excel for a chosen month:
 
 - Sales by tax rate: taxable value, CGST, SGST, round off, total
-- Bills to GST-registered customers, listed one by one with their GSTIN
+- Bills to GST-registered customers, listed one by one with their GSTIN (1A extras)
 - Credit notes
 - Summary by service code (restaurant service is commonly 996331) (A)
 - Bill series used: first number, last number, count and cancelled
-- Delivery-app sales, grouped by app
+- Delivery-app sales, grouped by app (1A extras)
 
 This gives the accountant the figures for GST returns. It does not file anything. The table layout is checked against the current GST portal with the accountant before release. (A)
 
@@ -134,6 +141,7 @@ This gives the accountant the figures for GST returns. It does not file anything
 9. Is a WhatsApp text message enough as a GST bill?
 10. Above what amount must the buyer's name and address be shown?
 11. How long must records be kept?
+12. How should packaged drinks sold at MRP be taxed and shown?
 
 The tax points here rest partly on secondary sources and on official texts dated 2020 and 2022. Later changes were not checked.
 
@@ -154,7 +162,7 @@ Regular 5%, GST added, round to rupee, unless stated. Amounts in ₹. The accoun
 | M9 | 200.00 at 5% and 100.00 at 18% (test rate), 30.00 off | Taxable 180.00 and 90.00; tax 4.50 + 4.50 and 8.10 + 8.10; 295.20; round −0.20; pay 295.00 |
 | M10 | Three lines of 100.00, 100.00 off | Line values 66.66, 66.67, 66.67; taxable 200.00; pay 210.00 |
 | M11 | One item 30.00, three separate bills, against one bill of three | 31.50 pays 32.00 each, 96.00 in all; one bill 94.50 pays 95.00 |
-| M12 | Pay 265.00 in three equal parts | 88.34 + 88.33 + 88.33; any other sum is rejected |
+| M12 | Pay 265.00 in three equal parts | 88.34 + 88.33 + 88.33; parts that do not add up to 265.00 are rejected |
 | M13 | M1 on composition, or not registered | No GST lines; pay 252.00 |
 | M14 | M1 at 18% | 22.68 + 22.68; 297.36; round −0.36; pay 297.00 |
 | M15 | M1 with round off "none" | Pay 264.60 |
@@ -173,5 +181,11 @@ Regular 5%, GST added, round to rupee, unless stated. Amounts in ₹. The accoun
 | M28 | Food 200.00, delivery charge 40.00, 10% bill discount, GST added 5%; then credit everything | Discount 20.00 on food only; taxable 220.00; 5.50 + 5.50; pay 231.00. Credit note 231.00, same components |
 | M29 | Item A 200.00 with 10% item discount, item B 100.00, then 10% bill discount, GST added 5% | A 180.00, bill discount 28.00; A 162.00, B 90.00; taxable 252.00; 6.30 + 6.30; round +0.40; pay 265.00 |
 | M30 | Try to cancel a paid bill after its business day closed | Refused; only a credit note is offered; that day's sales unchanged |
+| M31 | GST added shop: food 100.00 plus bottled water 20.00 marked price includes GST (test rate 5%) | Food 100.00 + 2.50 + 2.50. Water 19.04 + 0.48 + 0.48. Pay 125.00 |
+| M32 | M1 bill: 100.00 paid, 165.00 written off; credit the whole bill | Write-off 165.00 reversed; 100.00 returned, not 265.00 |
+| M33 | M1 bill: 100.00 paid, 165.00 with delivery person; credit the 220 dish (note 208.00) | Delivery amount 165.00 cleared; 43.00 returned; 57.00 stays paid |
+| M34 | Day 1 opened with 1000.00, cash sales 500.00, not closed; day 2 has started with cash sales 300.00 | Day 1 closed as "cash not counted". Day 2 opens with 1000.00; next expected cash 1800.00 |
 
-Boundary cases to add: bills at 23:59:59, 00:00 and the business-day cut-off; 31 March 23:59 and 1 April 00:00; 29 February 2028; bill number at the series maximum (16 characters pass, 17 refused at setup); clock set back one day and forward one year; rate changed while a table is open.
+Boundary cases to add: bills at 23:59:59, 00:00 and the business-day cut-off; 31 March 23:59 and 1 April 00:00; 29 February 2028; bill number at the series maximum (16 characters pass, 17 refused at setup); clock set back one day and forward one year; rate changed while an order is open.
+
+M32 and M33 belong to 1A extras and are tested when those are built.

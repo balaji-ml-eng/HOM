@@ -22,32 +22,43 @@ Each release is finished and usable before the next starts. No button is shown t
 
 | Release | In one line |
 |---|---|
-| **1A** | Counter billing on a laptop |
+| **1A core** | Counter billing on a laptop. You go live with this |
+| **1A extras** | Tables, own delivery, delivery apps and more, added after go-live |
 | **1B** | Tablets and waiter phones |
 | 2 | Kitchen screen, coupons, AI helper |
 | 3 | Ready to sell to other shops |
 | 4 | Staff tasks, stock, waste |
 | 5 | Expenses, salary, profit |
 
-### Release 1A: the counter
+### Release 1A core: what a food court counter needs
 
-One laptop or PC. Printers are recommended but optional. Without one, the bill goes by WhatsApp and the kitchen is told by token.
+One laptop or PC. Printers are recommended but optional.
 
 | Area | Included |
 |---|---|
-| Setup | Restaurant details, tax type, price mode, tables, staff, payment types |
-| Menu | Categories, items, simple add-ons, veg or non-veg, short codes, sold-out switch, Excel import |
-| Orders | Takeaway with token, dine-in with table view, move table, move items, own delivery, delivery-app orders |
-| Billing | Discount, complimentary, hold, tips, part payment (cash, UPI, card), due, business customer GSTIN, cash drawer |
+| Setup | Restaurant details, tax type, price mode, staff, payment types (including food court card or coupon) |
+| Menu | Categories, items, simple add-ons, veg or non-veg, short codes, "price includes GST" mark for MRP items, sold-out switch, Excel import |
+| Orders | Takeaway with token number |
+| Billing | Discount, complimentary, hold, tips, packing charge, part payment (cash, UPI, card), cash given and change, due |
 | Corrections | Cancel, refund, reprint marked DUPLICATE |
-| Kitchen | Printed ticket with cooking notes, cancellation ticket, reprint |
-| Bill to customer | Printed receipt, WhatsApp message, or both |
-| Cash | Opening cash, cash in and out, delivery cash hand-over, closing count, day summary. One drawer per day |
+| Kitchen | Ticket with cooking notes, cancellation ticket, reprint |
+| Bill to customer | Printed receipt, WhatsApp message, or both. UPI QR with the amount on the laptop screen |
+| Cash | Opening cash, cash in and out, closing count, day summary. One drawer per day |
 | Reports | Sales, items, payments, discounts and cancels, dues, GST report, Excel export |
 | Safety | Staff PIN and roles, audit log, backup and restore, installer, safe update |
 | Trial mode | Separate bill series, everything marked TRIAL, WhatsApp sending off |
 
-A food court shop with no tables switches dine-in off, and the screen opens straight on takeaway billing.
+### The counter flow
+
+1. Tap or type the items.
+2. Press Pay, choose cash or UPI. For cash, enter the amount given; the change is shown.
+3. The bill gets its number. The **token number** is given at the first kitchen ticket or payment, whichever comes first, and starts again from 1 each business day.
+4. The kitchen ticket prints for items not already sent. Without a printer, the screen shows the token and items large, and the cashier tells the kitchen.
+5. Print, send by WhatsApp, or neither. The screen is ready for the next customer.
+
+### Release 1A extras: after you have switched
+
+Dine-in with table view, move table and move items; own delivery with delivery cash hand-over; Swiggy and Zomato orders typed in; business customer GSTIN; write-off of dues. Until then, delivery-app sales are recorded outside the system. A shop that needs one of these on the first day must say so before building starts.
 
 ### Release 1B: tablets and waiter phones
 
@@ -73,7 +84,7 @@ A food court shop with no tables switches dine-in off, and the screen opens stra
 |---|---|
 | Automatic UPI payment check (a payment company's QR for each bill) | Later release, after billing has proved correct. Needs a business account, internet and possibly fees. Not estimated |
 | Automatic WhatsApp sending and reminders, SMS bills | Later, paid services |
-| Swiggy and Zomato automatic connection | Orders are typed in for now. Their partner approval is unchecked |
+| Swiggy and Zomato automatic connection | Orders are typed in from 1A extras. Their partner approval is unchecked |
 | QR ordering, online ordering site, reservations, loyalty, multi-branch, card machine connection | Not planned. Each needs its own plan |
 | Phone-only version without a laptop | Not planned |
 
@@ -86,7 +97,7 @@ A food court shop with no tables switches dine-in off, and the screen opens stra
 | Menu prices | Include GST, or GST added (hidden for composition and unregistered) | Must be chosen |
 | Round off | Nearest rupee, or none | Nearest rupee |
 | Business day ends at | A time of day | 4:00 am |
-| Order types | Dine-in, takeaway, delivery | All on |
+| Order types | Takeaway; dine-in and delivery appear with 1A extras | Takeaway on |
 | Printers | None, or 58 or 80 mm, USB or network | 80 mm |
 | Bill series prefix | Short letters, checked to fit 16 characters | Chosen at setup |
 | Charge tax class | Tax class for delivery and packing charges (A) | Same as food |
@@ -95,6 +106,17 @@ A food court shop with no tables switches dine-in off, and the screen opens stra
 | Language | English. Kannada or others can be added later | English |
 
 A change affects new bills only. Tax type can change only between business days and starts a new bill series.
+
+## Who can do what
+
+| Action | Cashier | Manager | Owner |
+|---|---|---|---|
+| Make bills, take payments, reprint | Yes | Yes | Yes |
+| Open and close the day, cash in and out | Yes | Yes | Yes |
+| Discount | Up to the set limit (starts at none) | Yes | Yes |
+| Cancel, refund, complimentary, payment correction | No | Yes | Yes |
+| Menu and reports | Sold-out switch only | Yes | Yes |
+| Staff, settings, write-off, restore | No | No | Yes |
 
 ## Design
 
@@ -110,6 +132,33 @@ A change affects new bills only. Tax type can change only between business days 
 | Use short real words: KOT, Settle, Due | Add slogans or greetings |
 | Show status with colour, word and shape | Rely on colour alone |
 
+### Billing screen layout
+
+```
++------------+------------------------------+---------------------+
+| Categories | Search or short code         | Token 12   Takeaway |
+|            |------------------------------|---------------------|
+| Parotta    | [item] [item] [item] [item]  | 2  Bun Parotta   60 |
+| Dosai      | [item] [item] [item] [item]  | 1  Kari Dosai   220 |
+| Drinks     | [item] [item] [item] [item]  |---------------------|
+|            |                              | Total           294 |
+|            |                              | KOT   Hold   Pay    |
++------------+------------------------------+---------------------+
+```
+
+This is a starting sketch (5% GST added). The real design is approved on screen.
+
+| Key | Does |
+|---|---|
+| Type name or code, Enter | Add item (`3*104` adds three) |
+| `+` / `-` | Change quantity |
+| F2 / F6 / F8 | New order / hold / kitchen ticket |
+| F9 then Enter | Pay, cash already selected |
+| F9, U, Enter | Pay by UPI |
+| Esc | Close the top window |
+
+Laptop F keys often need the Fn key and the browser uses some, so the keys are confirmed on the real laptop in step 1.
+
 ### How it behaves
 
 - Billing works fully by keyboard, from item to payment. `3*104` means three of item 104.
@@ -118,19 +167,22 @@ A change affects new bills only. Tax type can change only between business days 
 - Errors stay on screen until read, and say how to fix the problem.
 - Every screen has designed empty, loading, error and not-connected states.
 - Accessibility target: WCAG 2.2 AA.
+- Main goal: a 3-item cash takeaway bill in under 10 seconds without a mouse.
+- Font: IBM Plex Sans; Noto fonts are added when another language is.
 
 ### Screens
 
 | Release | Screens |
 |---|---|
-| 1A | Setup, login, billing, table view, payment, WhatsApp send, manager approval, bill search, credit note, app order, delivery hand-over, day open and close, reports, menu and settings, backup and restore |
+| 1A core | Setup, login, billing, payment, WhatsApp send, manager approval, bill search, credit note, day open and close, reports, menu and settings, backup and restore |
+| 1A extras | Table view, delivery hand-over, app order |
 | 1B | Phone and tablet: tables, menu search, order, send |
 
 ### Approval
 
-1. You give the menu, logo, table layout, screen size and a sample of current bills.
-2. I make clickable sample screens.
-3. The cashier tries them on the real laptop and phone: repeat order, add-on, split payment, wrong tap, keyboard only.
+1. You give the menu, logo, table layout (if dine-in), screen size and a sample of current bills.
+2. Claude makes clickable sample screens.
+3. The cashier tries them on the real laptop (and later the phone): repeat order, add-on, split payment, wrong tap, keyboard only.
 4. We change them until you and the cashier approve. Only then are they built.
 
 Every screen also passes this check before you see it: no gradients, no cards inside cards, no pill buttons, no rows of "stat cards", no greetings or exclamation marks, no made-up data, and nothing copied from another product.

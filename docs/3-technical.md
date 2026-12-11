@@ -17,7 +17,7 @@ Counter laptop (Windows)
 - All data lives on the laptop. Billing needs no internet.
 - Phones and tablets open the same web app in their browser. There is no separate phone app to publish or update.
 - In release 1A the server accepts connections from the laptop only.
-- The laptop is set not to sleep while billing is open.
+- The laptop is set not to sleep while billing is open. Windows restarts are kept outside shop hours, the billing screen opens by itself at login, and a second billing window shows a warning.
 
 ## 2. Technology
 
@@ -70,6 +70,8 @@ These are **targets, not yet measured**. A release that misses them is not finis
 | Another screen shows the change | 2 s | 2 s |
 | Printing starts | 2 s | 2 s |
 | Day report / month report | 2 s / 5 s | not done on phones |
+| Unlock with PIN / find an old bill | 1 s / 1 s | 1 s / not done on phones |
+| Cashier makes a 3-item cash bill, keyboard only | 10 s | not done on phones |
 | Ready after restarting the laptop | 2 minutes | |
 
 **How we get there**
@@ -101,19 +103,23 @@ These are **targets, not yet measured**. A release that misses them is not finis
 
 ## 6. Security
 
-- PINs are stored only as salted hashes, with delays and lockout after wrong tries.
+- PINs: 4 digits for cashiers, 6 for managers and owner. Stored only as salted hashes. Five wrong tries lock for 5 minutes.
+- The service runs as a limited Windows account, not the all-powerful system account. The firewall allows only the private network.
 - The server checks the role on every request. Hiding a button is not security.
 - Manager approval covers one action on one record, once.
-- The server checks where each request comes from, so another web page on the laptop cannot use it.
-- The screen locks when idle. A manager can end any session. A printed recovery code covers a forgotten owner PIN.
+- The server accepts requests only from its own address (Host and Origin allow-list), so another web page on the laptop cannot use it.
+- The screen locks after 5 idle minutes. A manager can end any session. A printed recovery code covers a forgotten owner PIN.
 - The data folder is readable only by the service and administrators. Windows disk encryption is recommended.
 - Logs hold no names, phone numbers, PINs or request contents.
+- A customer's number is stored only if given. The owner can remove it from the customer record; what must stay on old bills is confirmed with the accountant, and data protection duties with a lawyer.
 - Limit: a person with Windows administrator access can still tamper. Keep that password private.
 
 ## 7. Phones and tablets (release 1B)
 
 - Each device is paired once at the counter, then staff sign in with a PIN. The owner can remove a device.
-- The connection is HTTPS, with a certificate installed once on each device. Staff PINs never travel in plain text.
+- Shop-owned devices only. The connection is HTTPS, using a certificate authority made for that shop, limited to the laptop's address, with its private key deleted after use.
+- Installing it is manual and Android shows a warning. Renewal means installing again; the steps are written down. One real phone is tried in the technology trial.
+- A service worker keeps the app on the device, and unsent orders are stored on it (IndexedDB). After an update the laptop refuses the old app, which reloads without losing the unsent order.
 - The router gives the laptop a fixed address. The counter shows a QR code to open it.
 - Never opened to the internet.
 - Two people may add to one table; both sets are kept. Move, void and bill are refused if the order changed meanwhile.
@@ -123,18 +129,22 @@ These are **targets, not yet measured**. A release that misses them is not finis
 
 - Printing runs from a queue. A dead printer never blocks or undoes a bill. A failed kitchen ticket raises a clear alert.
 - The receipt can carry a UPI QR with the amount. It does not prove payment.
-- The cash drawer opens through the printer; a manual opening needs permission and is recorded.
-- WhatsApp: a click-to-chat link opens WhatsApp on the laptop with the bill text. No messaging API or key is used.
+- USB printers are installed for all users, and the service sends raw ESC/POS jobs through the Windows print queue (using `koffi`). Network printers use port 9100.
+- The cash drawer opens through the printer by the same path; a manual opening needs permission and is recorded.
+- The technology trial prints from the service with nobody logged in.
+- WhatsApp Desktop is needed. The billing screen opens a `whatsapp://send` link with the number (+91 added) and the bill text; Edge is told once to always allow it. No messaging API or key is used.
+- The text length limit is found in the technology trial. We can record only that the button was pressed. The cashier presses send, then returns to billing.
 
 ## 9. Backup, restore and update
 
 **Copies**
 
-- A database copy to the backup drive within a minute of billing activity, at day close and before updates.
-- A **journal** on the same drive records every money or status change, encrypted and in order: bills, cancels, credit notes, payments and reversals, dues and collections, write-offs, cash in and out, delivery hand-overs, app orders, day open and close, and the customer details these need.
+- A full database copy to the backup drive every 30 minutes during business, at day close and before updates.
+- Kept: all of today's copies, 90 daily copies, and monthly copies for the legal period (accountant). One bad copy cannot overwrite the good ones.
+- A **journal** on the same drive records every money or status change, queued in the same save as the change, then written encrypted and in order: bills, cancels, credit notes, payments and reversals, dues and collections, write-offs, cash in and out, delivery hand-overs, app orders, day open and close, and the customer details these need.
 - If the drive is missing or full, billing continues, a warning stays, and the missing entries are written when it returns.
-- At day close an encrypted copy goes to a second pen drive that the owner takes home. A warning shows if none succeeded for 24 hours.
-- Every copy is opened and checked. Backups are encrypted; the owner keeps a printed recovery key. Without it a backup cannot be opened.
+- At day close an encrypted copy goes to a pen drive that the owner takes home. Two pen drives are used in turn. A warning shows if none succeeded for 24 hours.
+- Every copy is opened and checked. Backups are encrypted; the owner keeps a printed recovery key. Without it a backup cannot be opened elsewhere. The laptop's own copy of the key is protected by Windows.
 
 **What can be lost:** if only the laptop disk dies, about a minute of work. After fire or theft, up to a day, re-entered from whatever printed or WhatsApp copies exist.
 
